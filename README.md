@@ -39,8 +39,8 @@
 ## 入れる
 
 ```sh
-git clone https://github.com/takiguchi-yu/claude-skills.git ~/git/private/claude-skills
-~/git/private/claude-skills/install.sh
+git clone https://github.com/takiguchi-yu/claude-skills.git ~/git/dev/claude-skills
+~/git/dev/claude-skills/install.sh
 ```
 
 `install.sh` は、このリポジトリを `directory` 型のマーケットプレイスとして登録し、`my` を user スコープで入れる（`CLAUDE_CONFIG_DIR` があればそのプロファイルに）。
