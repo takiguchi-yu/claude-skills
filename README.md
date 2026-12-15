@@ -16,6 +16,7 @@
 | `oo-design/` | oo-design | — |
 | `spec-notation/` | spec-notation | — |
 | `rdra/` | rdra（RDRA で要件定義を組み立てる手順。振る舞いの書式は spec-notation に渡す） | — |
+| `rough-estimate/` | rough-estimate（案件の概算工数を、WBS と三点見積で人月の幅として出す） | — |
 | `diagram/` | diagram | — |
 | `sumi-shu/` | sumi-shu（デザインシステム。HTML・Artifact の見た目と図の決まり、ページに貼る CSS） | — |
 | `deliverable-review/` | —（dotfiles の `REVIEW.md` から呼ぶ） | `my:deliverable-reviewer` |
