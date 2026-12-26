@@ -18,7 +18,7 @@
 | `rdra/` | rdra（RDRA で要件定義を組み立てる手順。振る舞いの書式は spec-notation に渡す） | — |
 | `rough-estimate/` | rough-estimate（案件の概算工数を、WBS と三点見積で人月の幅として出す） | — |
 | `diagram/` | diagram | — |
-| `sumi-shu/` | sumi-shu（デザインシステム。HTML・Artifact の見た目と図の決まり、ページに貼る CSS） | — |
+| `sumi-shu/` | sumi-shu（デザインシステム。HTML・Artifact の見た目と図の決まり、提案書・計画の章立て、ページに貼る CSS と JS） | — |
 | `deliverable-review/` | —（dotfiles の `REVIEW.md` から呼ぶ） | `my:deliverable-reviewer` |
 
 スキルが同梱物を指すときは、SKILL.md では `${CLAUDE_SKILL_DIR}`（そのスキルのディレクトリ）を使う。`${CLAUDE_PLUGIN_ROOT}` はリポジトリのルートになる。

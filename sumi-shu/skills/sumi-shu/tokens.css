@@ -3,9 +3,11 @@
   color-scheme: light;
   --paper: #ffffff; --sunk: #f1f3f6; --ink: #222222; --ink-2: #4a4f57; --ink-3: #656b75;
   --rule: #d5d9df; --rule-strong: #222222;
-  /* main は藍で強調、sub は朱で問題と警告。素の値（--main・--sub）は線と塗り、*-ink は文字と文字を載せる面、*-soft は薄い面に使う */
-  --main: #1f3a5f; --main-ink: #1f3a5f; --main-soft: #e8edf4; --on-main: #ffffff;
-  --sub: #c53d13; --sub-ink: #b23510; --sub-soft: #fbede8; --on-sub: #ffffff;
+  /* main は藍で強調、sub は朱で問題と警告。素の値（--main・--sub）は線、*-ink は文字、*-soft は面に使う。
+     wait（黄）と ok（緑）は状態の印 .st だけに使う。赤にあたる状態は sub を使う */
+  --main: #1f3a5f; --main-ink: #1f3a5f; --main-soft: #e8edf4;
+  --sub: #c53d13; --sub-ink: #b23510; --sub-soft: #fbede8;
+  --wait-ink: #7a5800; --wait-soft: #faf1d9; --ok-ink: #2b6746; --ok-soft: #e5f1ea;
   --space-1: 4px; --space-2: 8px; --space-3: 16px; --space-4: 24px; --space-5: 40px; --space-6: 64px;
   --radius-0: 0; --radius-1: 2px; --radius-2: 4px;
   --font-serif: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
@@ -13,21 +15,26 @@
   --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
   --motion: 160ms ease-out;
 }
-@media (prefers-color-scheme: dark) {
+/* 暗い側は画面だけ。印刷と PDF は、暗い表示のままでも明るい側で出す */
+@media screen and (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
     --paper: #141c28; --sunk: #1d2635; --ink: #e8e6e1; --ink-2: #c3c6cc; --ink-3: #9aa1ac;
     --rule: #2f3a4a; --rule-strong: #e8e6e1;
-    --main: #8fb0dc; --main-ink: #8fb0dc; --main-soft: #1f2e44; --on-main: #141c28;
-    --sub: #f0805a; --sub-ink: #f0805a; --sub-soft: #3a2520; --on-sub: #141c28;
+    --main: #8fb0dc; --main-ink: #8fb0dc; --main-soft: #1f2e44;
+    --sub: #f0805a; --sub-ink: #f0805a; --sub-soft: #3a2520;
+    --wait-ink: #e2bc5c; --wait-soft: #352d17; --ok-ink: #86c7a1; --ok-soft: #1a3226;
   }
 }
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --paper: #141c28; --sunk: #1d2635; --ink: #e8e6e1; --ink-2: #c3c6cc; --ink-3: #9aa1ac;
-  --rule: #2f3a4a; --rule-strong: #e8e6e1;
-  --main: #8fb0dc; --main-ink: #8fb0dc; --main-soft: #1f2e44; --on-main: #141c28;
-  --sub: #f0805a; --sub-ink: #f0805a; --sub-soft: #3a2520; --on-sub: #141c28;
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --paper: #141c28; --sunk: #1d2635; --ink: #e8e6e1; --ink-2: #c3c6cc; --ink-3: #9aa1ac;
+    --rule: #2f3a4a; --rule-strong: #e8e6e1;
+    --main: #8fb0dc; --main-ink: #8fb0dc; --main-soft: #1f2e44;
+    --sub: #f0805a; --sub-ink: #f0805a; --sub-soft: #3a2520;
+    --wait-ink: #e2bc5c; --wait-soft: #352d17; --ok-ink: #86c7a1; --ok-soft: #1a3226;
+  }
 }
 /* 動きは操作への反応だけ。動きを減らす設定のときは止める */
 @media (prefers-reduced-motion: reduce) { :root { --motion: 0s; } }

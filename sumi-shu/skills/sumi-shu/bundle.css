@@ -1,50 +1,92 @@
-/* Sumi Shu の部品の CSS。tokens.css の変数（--paper, --ink, --main, --sub, --space-*, --font-*, --motion）を読む。
+/* Sumi Shu の部品の CSS。tokens.css の変数（--paper, --ink, --main-*, --sub-*, --wait-*, --ok-*, --space-*, --font-*, --motion）を読む。
    ページには tokens.css の後に貼る。先頭の @import の行は貼らず、同じ URL を <link> で <head> に置く */
 @import url("https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700&family=BIZ+UDPGothic:wght@400;700&family=IBM+Plex+Mono:wght@400&display=swap");
 
 body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.85 var(--font-sans); -webkit-font-smoothing: antialiased; }
 
-/* Page: 外枠は 1280px までの広い幅で中央に置く（図・表・A3 の 2 列がこの幅）。本文と節の見出しは、中央の 45em の列に入れる */
-.page { --col: 720px; /* 文章の列の幅。本文 16px の 45em（全角 45 字前後）。見出し・結論の文字が大きくても同じ幅にそろえる */
-  max-width: 1280px; margin-inline: auto;
+/* Page: 紙面の幅は 960px の 1 つだけ。タイトル・見出し・本文・枠・表・図の左端と右端を、同じ 2 本の縦の線にそろえる */
+.page { max-width: 960px; margin-inline: auto;
   padding: var(--space-6) max(var(--space-3), env(safe-area-inset-right, 0px)) var(--space-6) max(var(--space-3), env(safe-area-inset-left, 0px)); }
 @media (min-width: 760px) { .page { padding-left: max(var(--space-5), env(safe-area-inset-left, 0px)); padding-right: max(var(--space-5), env(safe-area-inset-right, 0px)); } }
-.page p { max-width: 45em; margin: 0; }
-/* 文章の列: タイトル・本文・節の見出し・箇条書き・説明・注記は 45em の列。広げるもの（図・表・A3・並べて比べるもの）だけが外枠の幅を使う */
-.masthead > *, .row > .k, .row > .v > :not(figure, .scroll, .a3, .pair) { width: min(var(--col), 100%); max-width: none; justify-self: center; }
-.appendix > summary { width: min(var(--col), 100%); margin-inline: auto; }
-.page p + p { margin-top: var(--space-3); }
+.page p { margin: 0; }
+.page :is(p, li, dd) { text-wrap: pretty; } /* 最後の行に 1〜2 字だけ残さない */
+.page :where(:not(.v, .decide)) > p + p { margin-top: var(--space-3); } /* .v と .decide は gap で空ける */
 
 /* Masthead: タイトルと、その下の日付の 1 行。罫線は引かない */
 .masthead { display: grid; gap: var(--space-2); }
 .masthead h1 { font-family: var(--font-serif); font-size: 40px; line-height: 1.3; font-weight: 700; margin: 0; text-wrap: balance; letter-spacing: 0.02em; }
-/* 日本語の見出しは文節で折り返す（語の途中で切らない） */
-.masthead h1, .row > .k, .row > .v > h2, .a3 .a3-box > h2, .appendix > summary { word-break: auto-phrase; }
-.masthead .dateline { max-width: none; font-size: 13px; line-height: 1.7; color: var(--ink-3); }
+/* 見出しと、幅の狭い欄の文は文節で折り返す（語の途中で切らない） */
+.masthead h1, .row > .k, .row > .v > h3, .appendix > summary, .decide :is(p, li), .kpi dd, .legend > li, td, tbody th { word-break: auto-phrase; }
+.masthead .dateline { font-size: 13px; line-height: 1.7; color: var(--ink-3); }
 
 /* Row: 見出し（.k）を本文（.v）の上に置く。節の間は罫線を引かず、上の大きな余白と明朝の見出しで区切る */
 .row { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: var(--space-3); padding-top: var(--space-6); }
-.row > .k { font-family: var(--font-serif); font-size: 25px; line-height: 1.45; font-weight: 700; letter-spacing: 0.02em; color: var(--ink); text-wrap: balance; overflow-wrap: anywhere; }
+.row > .k { margin: 0; font-family: var(--font-serif); font-size: 25px; line-height: 1.45; font-weight: 700; letter-spacing: 0.02em; color: var(--ink); text-wrap: balance; overflow-wrap: anywhere; }
 .row > .v { min-width: 0; display: grid; gap: var(--space-3); align-content: start; }
-:is(.row > .v, .a3 .a3-box) :is(p, li) { overflow-wrap: anywhere; } /* 長いパスや URL で横にあふれさせない */
-.row > .v > h2 { font-family: var(--font-serif); font-size: 20px; line-height: 1.5; font-weight: 600; margin: 0; text-wrap: balance; }
+.row > .v :is(p, li) { overflow-wrap: anywhere; } /* 長いパスや URL で横にあふれさせない */
+.row > .v > h3 { font-family: var(--font-serif); font-size: 20px; line-height: 1.5; font-weight: 600; margin: 0; text-wrap: balance; }
 /* 結論: タイトルの直後に見出しなしで置き、20px の本文で読ませる */
 .row.conclusion { padding-top: var(--space-5); }
 .row.conclusion > .v { font-size: 20px; line-height: 1.75; }
 
+/* Decide: 冒頭に 1 つだけ置く枠。提案の中身と、決めてほしいことを囲む。左の線と薄い面は main */
+.decide { margin-top: var(--space-4); border-left: 4px solid var(--main); background: var(--main-soft); padding: var(--space-4); display: grid; gap: var(--space-2); }
+.decide > .by { margin-top: var(--space-2); font-size: 13px; line-height: 1.7; font-weight: 700; color: var(--main-ink); }
+.decide li { font-family: var(--font-serif); font-size: 20px; line-height: 1.5; font-weight: 700; letter-spacing: 0.02em; }
+@media (max-width: 759px) { .decide { padding: var(--space-3); } }
+
+/* Status: 状態の印。赤（.ng）は止まっている・急ぐ、黄（.wait）は確認中、緑（.ok）は合意済み。色だけにせず、必ず語を入れる */
+.st { display: inline-block; padding: 1px 8px; font-family: var(--font-sans); font-size: 13px; line-height: 1.6; font-weight: 700; white-space: nowrap; background: var(--sunk); color: var(--ink-2); }
+.st.ng { background: var(--sub-soft); color: var(--sub-ink); }
+.st.wait { background: var(--wait-soft); color: var(--wait-ink); }
+.st.ok { background: var(--ok-soft); color: var(--ok-ink); }
+
+/* Kpi: 今の数字を 4 つまで、横に並べる。箱で囲まず、数字の下に目標と原因を必ず書く */
+.kpi { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: var(--space-4) var(--space-5); }
+.kpi > div { display: grid; align-content: start; }
+.kpi dt { font-size: 13px; line-height: 1.7; color: var(--ink-3); }
+.kpi dd { margin: 0; font-size: 14px; line-height: 1.7; }
+.kpi .now { font-family: var(--font-serif); font-size: 40px; line-height: 1.3; font-weight: 700; font-variant-numeric: tabular-nums; }
+.kpi .now small { font-family: var(--font-sans); font-size: 14px; font-weight: 400; margin-inline: 2px; }
+.kpi .goal { font-weight: 700; color: var(--main-ink); }
+.kpi .why { margin-top: var(--space-2); color: var(--ink-2); }
+
+/* Filter: 次の表を 1 列目の語で絞り込む。ボタンは bundle.js が作る。動きは付けず、押した瞬間に行を切り替える */
+.filter { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
+.filter button { min-height: 40px; white-space: nowrap; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; font: 400 14px/1.6 var(--font-sans); color: var(--ink-3); cursor: pointer; }
+.filter button:hover { color: var(--ink); }
+.filter button[aria-pressed="true"] { border-color: var(--main); color: var(--main-ink); font-weight: 700; }
+
+/* Toc: 本文の左の余白に、節の呼び名を縦に並べる。本文の幅と位置は変えない。余白に入らない幅の画面と、印刷では出さない。いまの節の印（aria-current）は bundle.js が付ける */
+.toc { display: none; }
+@media screen and (min-width: 1360px) {
+  .toc { display: grid; position: fixed; top: var(--space-6); left: calc(50% - 648px); width: 128px; font-size: 13px; line-height: 1.7; } /* 648px = 紙面の半分 480 + すき間 40 + 目次 128 */
+  .toc a { padding-block: 6px; color: var(--ink-3); text-decoration: none; }
+  .toc a:hover { color: var(--ink); }
+  .toc a[aria-current="true"] { color: var(--main-ink); font-weight: 700; }
+}
+/* 目次から飛んだとき、見出しを画面の上の端に付けない（.row は上の余白を持っている） */
+.masthead { scroll-margin-top: var(--space-6); }
+.appendix { scroll-margin-top: var(--space-5); }
+
 /* Table: 罫線は表の中だけ。横の線だけを引き、見出しは小さく ink-3 で、下に rule-strong の 2px */
 .scroll { overflow-x: auto; }
 .scroll > table { min-width: 36em; }
+.scroll > table:has(> thead th:nth-child(5)) { min-width: 52em; } /* 5 列以上は、狭い画面で 1 列が 1 文字ずつに折れる前に横へ流す */
 table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.7; }
 th, td { text-align: left; vertical-align: top; padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2); border-bottom: 1px solid var(--rule); }
-thead th { font-size: 13px; font-weight: 700; color: var(--ink-3); border-bottom: 2px solid var(--rule-strong); white-space: nowrap; }
-td.num, th.num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; } /* 本文の書体は字幅が揃わないので、桁を揃える列だけ等幅にする */
-tr.hl > td { background: var(--main-soft); }
+thead th { vertical-align: bottom; font-size: 13px; font-weight: 700; color: var(--ink-3); border-bottom: 2px solid var(--rule-strong); white-space: nowrap; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+td.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; } /* 本文の書体は字幅が揃わないので、桁を揃える値だけ等幅にする。見出しは等幅にしない（等幅の書体に日本語の字が無い） */
+tbody th { font-weight: 700; }
+tr.hl > *, :is(th, td).hl { background: var(--main-soft); } /* 目立たせるのは 1 つの表で 1 行か 1 列（推奨の案）まで */
+th.hl { color: var(--main-ink); }
+th .tag { display: block; }
 .is-sub { color: var(--sub-ink); font-weight: 700; }
 .is-strong { font-weight: 700; }
 
 /* Note: 推奨（main）か警告（.note.warn, sub）を 1 つだけ目立たせる。線・箱・塗りは付けず、色の付いた .tag と前後の余白で示す */
-.note { max-width: 45em; padding-block: var(--space-2); }
+.note { padding-block: var(--space-2); }
 .note > .tag { display: block; font-size: 13px; line-height: 1.7; font-weight: 700; color: var(--main-ink); margin-bottom: var(--space-1); }
 .note.warn > .tag { color: var(--sub-ink); }
 
@@ -53,55 +95,85 @@ code, pre, kbd { font-family: var(--font-mono); font-size: 0.875em; }
 :not(pre) > code { background: var(--sunk); padding: 1px 5px; border-radius: var(--radius-1); }
 pre { background: var(--sunk); padding: var(--space-3); border-radius: var(--radius-2); margin: 0; overflow-x: auto; line-height: 1.6; }
 
-/* Pair: 2 つを横に並べて比べる。それぞれに説明を付ける */
-.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: var(--space-4); }
+/* Pair: 2 つを横に並べて比べる。それぞれに説明を付ける。幅 460px の図が入らない画面では、縦に積む */
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: var(--space-4); }
 .pair > div { min-width: 0; display: grid; gap: var(--space-1); align-content: start; }
 .caption, figcaption { font-size: 13px; line-height: 1.7; color: var(--ink-3); }
 
 figure { margin: 0; }
 figure svg { display: block; width: 100%; height: auto; }
-figure.scroll > svg { width: auto; max-width: none; margin-inline: auto; } /* 等倍で描き、外枠より狭い図は中央に置く。外枠より広い図は .scroll の中で横に流す */
+figure.scroll > svg { width: auto; max-width: none; } /* 等倍で、紙面と同じ幅 960px に描く。狭い画面では .scroll の中で横に流す */
+
+/* Figure: 図の文字・線・塗り。SVG の要素に付ける。色を持つのは .hl（強調）と .is-sub（危険・問題）だけで、名前は表と同じ */
+figure svg text { font: 400 14px/1 var(--font-sans); fill: var(--ink); }
+figure svg .memo { font-size: 13px; font-weight: 400; fill: var(--ink-3); }
+figure svg :is(.box, .line) { fill: none; stroke: var(--ink-3); }
+figure svg .bar { fill: var(--sunk); stroke: var(--ink-3); }
+figure svg .grid { stroke: var(--rule); }
+figure svg .mark { fill: var(--ink); stroke: var(--ink); }
+figure svg .plate { fill: var(--paper); }
+figure svg .hl { fill: var(--main-soft); stroke: var(--main); }
+figure svg .is-sub { fill: var(--sub-soft); stroke: var(--sub); }
+figure svg .line:is(.hl, .is-sub) { fill: none; } /* 線は、色を付けても内側を塗らない */
+figure svg :is(text, tspan).hl { fill: var(--main-ink); stroke: none; }
+figure svg :is(text, tspan).is-sub { fill: var(--sub-ink); stroke: none; }
+
 a { color: var(--main-ink); text-decoration-thickness: 1px; text-underline-offset: 3px; }
 ul, ol { margin: 0; padding-left: 1.4em; }
 li + li { margin-top: var(--space-1); }
 :focus-visible { outline: 2px solid var(--main); outline-offset: 2px; }
+[tabindex="-1"]:focus-visible { outline: none; } /* 目次から飛んだ先の節。操作する要素ではないので、枠で囲まない */
 .legend { list-style: none; padding-left: 0; }
 
 /* 図と番号の説明を結ぶ: 同じ data-ref を持つ図の <g> と説明の <li> は、どちらかにカーソルかフォーカスが来たら両方を main で示す（操作への反応だけの動き） */
 .legend > li[data-ref] { transition: background-color var(--motion); } /* 面は文章の列からはみ出させない */
 figure [data-ref] :is(rect, ellipse, circle, path, polygon, line) { transition: stroke var(--motion); }
-/* 強調は同じ節（.v・.a3-box）の中だけに届く。番号は 1〜9 まで。10 以上は図を分ける */
-:is(.row > .v, .a3-box):has([data-ref="1"]:is(:hover, :focus-visible)) .legend > li[data-ref="1"],
-:is(.row > .v, .a3-box):has([data-ref="2"]:is(:hover, :focus-visible)) .legend > li[data-ref="2"],
-:is(.row > .v, .a3-box):has([data-ref="3"]:is(:hover, :focus-visible)) .legend > li[data-ref="3"],
-:is(.row > .v, .a3-box):has([data-ref="4"]:is(:hover, :focus-visible)) .legend > li[data-ref="4"],
-:is(.row > .v, .a3-box):has([data-ref="5"]:is(:hover, :focus-visible)) .legend > li[data-ref="5"],
-:is(.row > .v, .a3-box):has([data-ref="6"]:is(:hover, :focus-visible)) .legend > li[data-ref="6"],
-:is(.row > .v, .a3-box):has([data-ref="7"]:is(:hover, :focus-visible)) .legend > li[data-ref="7"],
-:is(.row > .v, .a3-box):has([data-ref="8"]:is(:hover, :focus-visible)) .legend > li[data-ref="8"],
-:is(.row > .v, .a3-box):has([data-ref="9"]:is(:hover, :focus-visible)) .legend > li[data-ref="9"] { background: var(--main-soft); }
-:is(.row > .v, .a3-box):has([data-ref="1"]:is(:hover, :focus-visible)) figure [data-ref="1"] :is(rect, ellipse, circle, path, polygon, line),
-:is(.row > .v, .a3-box):has([data-ref="2"]:is(:hover, :focus-visible)) figure [data-ref="2"] :is(rect, ellipse, circle, path, polygon, line),
-:is(.row > .v, .a3-box):has([data-ref="3"]:is(:hover, :focus-visible)) figure [data-ref="3"] :is(rect, ellipse, circle, path, polygon, line),
-:is(.row > .v, .a3-box):has([data-ref="4"]:is(:hover, :focus-visible)) figure [data-ref="4"] :is(rect, ellipse, circle, path, polygon, line),
-:is(.row > .v, .a3-box):has([data-ref="5"]:is(:hover, :focus-visible)) figure [data-ref="5"] :is(rect, ellipse, circle, path, polygon, line),
-:is(.row > .v, .a3-box):has([data-ref="6"]:is(:hover, :focus-visible)) figure [data-ref="6"] :is(rect, ellipse, circle, path, polygon, line),
-:is(.row > .v, .a3-box):has([data-ref="7"]:is(:hover, :focus-visible)) figure [data-ref="7"] :is(rect, ellipse, circle, path, polygon, line),
-:is(.row > .v, .a3-box):has([data-ref="8"]:is(:hover, :focus-visible)) figure [data-ref="8"] :is(rect, ellipse, circle, path, polygon, line),
-:is(.row > .v, .a3-box):has([data-ref="9"]:is(:hover, :focus-visible)) figure [data-ref="9"] :is(rect, ellipse, circle, path, polygon, line) { stroke: var(--main); }
-
-/* A3: 計画のページの骨組み。左に「なぜ・どこにいるか」、右に「どうするか・何が残るか」を 3 欄ずつ。列と欄の間は余白で分け、罫線は引かない。1100px 未満は 1 列 */
-.a3 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-6); padding-top: var(--space-5); }
-.a3 > .a3-col { min-width: 0; display: grid; align-content: start; row-gap: var(--space-5); }
-.a3 .a3-box { min-width: 0; display: grid; gap: var(--space-3); align-content: start; }
-.a3 .a3-box > h2:first-child { font-family: var(--font-serif); font-size: 20px; line-height: 1.5; font-weight: 700; letter-spacing: 0.02em; margin: 0; }
-.a3 .a3-box > h2 .no { color: var(--ink-3); margin-right: var(--space-2); }
-@media (max-width: 1099px) { .a3 { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-5); } }
+/* 強調は同じ節（.v）の中だけに届く。番号は 1〜9 まで。10 以上は図を分ける */
+.row > .v:has([data-ref="1"]:is(:hover, :focus-visible)) .legend > li[data-ref="1"],
+.row > .v:has([data-ref="2"]:is(:hover, :focus-visible)) .legend > li[data-ref="2"],
+.row > .v:has([data-ref="3"]:is(:hover, :focus-visible)) .legend > li[data-ref="3"],
+.row > .v:has([data-ref="4"]:is(:hover, :focus-visible)) .legend > li[data-ref="4"],
+.row > .v:has([data-ref="5"]:is(:hover, :focus-visible)) .legend > li[data-ref="5"],
+.row > .v:has([data-ref="6"]:is(:hover, :focus-visible)) .legend > li[data-ref="6"],
+.row > .v:has([data-ref="7"]:is(:hover, :focus-visible)) .legend > li[data-ref="7"],
+.row > .v:has([data-ref="8"]:is(:hover, :focus-visible)) .legend > li[data-ref="8"],
+.row > .v:has([data-ref="9"]:is(:hover, :focus-visible)) .legend > li[data-ref="9"] { background: var(--main-soft); }
+.row > .v:has([data-ref="1"]:is(:hover, :focus-visible)) figure [data-ref="1"] :is(rect, ellipse, circle, path, polygon, line),
+.row > .v:has([data-ref="2"]:is(:hover, :focus-visible)) figure [data-ref="2"] :is(rect, ellipse, circle, path, polygon, line),
+.row > .v:has([data-ref="3"]:is(:hover, :focus-visible)) figure [data-ref="3"] :is(rect, ellipse, circle, path, polygon, line),
+.row > .v:has([data-ref="4"]:is(:hover, :focus-visible)) figure [data-ref="4"] :is(rect, ellipse, circle, path, polygon, line),
+.row > .v:has([data-ref="5"]:is(:hover, :focus-visible)) figure [data-ref="5"] :is(rect, ellipse, circle, path, polygon, line),
+.row > .v:has([data-ref="6"]:is(:hover, :focus-visible)) figure [data-ref="6"] :is(rect, ellipse, circle, path, polygon, line),
+.row > .v:has([data-ref="7"]:is(:hover, :focus-visible)) figure [data-ref="7"] :is(rect, ellipse, circle, path, polygon, line),
+.row > .v:has([data-ref="8"]:is(:hover, :focus-visible)) figure [data-ref="8"] :is(rect, ellipse, circle, path, polygon, line),
+.row > .v:has([data-ref="9"]:is(:hover, :focus-visible)) figure [data-ref="9"] :is(rect, ellipse, circle, path, polygon, line) { stroke: var(--main); stroke-width: 2px; } /* もともと main の箱でも反応が見えるように、線も太くする */
 
 /* 付録: 本文の後ろに 1 つ。閉じた状態で置き、質疑のときに開く。開いたときだけ中身を短く現す（操作への反応） */
 .appendix { margin-top: var(--space-6); }
-.appendix > summary { cursor: pointer; padding-block: var(--space-3); font-family: var(--font-serif); font-size: 20px; line-height: 1.5; font-weight: 700; color: var(--ink-2); }
+.appendix > summary { cursor: pointer; padding-block: var(--space-3); font-family: var(--font-serif); font-size: 20px; line-height: 1.5; font-weight: 700; letter-spacing: 0.02em; color: var(--ink-2); }
 .appendix > summary::marker { color: var(--ink-3); }
 .appendix .row { padding-top: var(--space-5); }
 .appendix[open] > .row { animation: sumi-reveal var(--motion) both; }
 @keyframes sumi-reveal { from { opacity: 0; } to { opacity: 1; } }
+
+/* 印刷と PDF: 操作の部品を消し、絞り込みと折りたたみを戻し、図と表をページの途中で切らない */
+@media print {
+  .page { max-width: none; padding: 0 2px 0 0; zoom: 0.85; } /* 本文 16px は紙で 12pt になり大きい。全体を縮めて 10pt 前後にする。右の 2px は、図の右端の線が紙の端数で切り落とされるのを防ぐ */
+  /* 格子のままだと、見出しだけがページの下に残る。節の余白は margin にすると、ページの先頭で消える */
+  .row, .row > .v { display: block; }
+  .row, .row.conclusion, .appendix .row { padding-top: 0; margin-top: var(--space-5); }
+  .row > .k { margin-bottom: var(--space-3); }
+  .row > .v > * + * { margin-top: var(--space-3); }
+  .filter { display: none; }
+  .row > .v > .filter + * { margin-top: 0; }
+  tr[hidden] { display: table-row !important; }
+  .pair { grid-template-columns: 1fr 1fr; }
+  .scroll { overflow: visible; break-inside: avoid; }
+  .scroll > table, .scroll > table:has(> thead th:nth-child(5)) { min-width: 0; }
+  figure.scroll > svg { max-width: 100%; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .row > .k, thead, tr, figure, .decide, .kpi, .note, .legend { break-inside: avoid; }
+  .row > .k, .row > .v > h3, .appendix > summary, thead, figure:has(+ .legend) { break-after: avoid; } /* 見出しと本文、図と番号の説明を、別の紙に分けない */
+  .appendix::details-content { content-visibility: visible; block-size: auto; }
+  .st, .decide, .hl { print-color-adjust: exact; }
+}
